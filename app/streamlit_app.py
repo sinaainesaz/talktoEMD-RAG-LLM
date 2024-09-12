@@ -33,12 +33,14 @@ def main():
                 
                 # Check if the response is a list of rows from the database
                 if isinstance(response, list):
-                    for row in response:
-                        st.write(row)
-                else:
+                    # Display a human-like response if the query was for tables or columns
                     st.write(response)
+                else:
+                    st.write(response)  # In case the response is something else
                 
-                st.session_state.messages.append({"role": "assistant", "content": str(response)})
+                # Add the assistant's response to the message history
+                st.session_state.messages.append({"role": "system", "content": "You are a helpful assistant that translates natural language into SQL queries for a PostgreSQL database and provides human-readable responses. Always speak like a human."}
+)
 
 if __name__ == "__main__":
     main()

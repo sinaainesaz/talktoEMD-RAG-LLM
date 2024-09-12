@@ -1,7 +1,7 @@
 from langchain_openai import ChatOpenAI
 from sqlalchemy import create_engine, text
-from db_manager import DatabaseManager
 import re
+from db_manager import DatabaseManager
 
 class QueryEngine:
     def __init__(self, openai_key, db_url):
@@ -43,8 +43,17 @@ class QueryEngine:
         """Main method to handle the query."""
         if "entities names" in query_str.lower() or "table names" in query_str.lower():
             sql_query = "SELECT tablename FROM pg_catalog.pg_tables WHERE schemaname != 'pg_catalog' AND schemaname != 'information_schema';"
+            result = self.execute_sql(sql_query)
+            
+            # Format the result into a more human-like response
+            table_names = [row[0] for row in result]  # Extract table names from the tuples
+            if table_names:
+                formatted_response = f"The tables in the database are: {', '.join(table_names)}."
+            else:
+                formatted_response = "I couldn't find any tables in the database."
         else:
             sql_query = self.generate_sql(query_str)
+            result = self.execute_sql(sql_query)
+            formatted_response = result  # Keep the raw SQL response for non-entity queries
         
-        result = self.execute_sql(sql_query)
-        return result
+        return formatted_response
